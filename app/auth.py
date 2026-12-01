@@ -1,14 +1,12 @@
 # Autenticación: registro, login, logout y perfil.
 import mysql.connector
-from flask import (Blueprint, render_template, request, redirect,
-                   url_for, flash, session)
+from flask import (Blueprint, render_template, request, redirect, url_for, flash, session)
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from app.db import get_db
 from app.decoradores import login_required
 
 bp = Blueprint("auth", __name__)
-
 
 @bp.route("/registro", methods=["GET", "POST"])
 def registro():
@@ -54,3 +52,49 @@ def registro():
                 conexion.close()
 
     return render_template("auth/registro.html")
+
+@bp.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "")
+
+        if not email or not password:
+            flash("Introduce email y contraseña.", "danger")
+            return render_template("auth/login.html")
+
+        conexion = None
+        try:
+            conexion = get_db()
+            cursor = conexion.cursor(dictionary=True)
+            # Buscamos al usuario por email (consulta parametrizada)
+            cursor.execute(
+                "SELECT id, nombre_usuario, password_hash FROM usuarios WHERE email = %s",
+                (email,),
+            )
+            usuario = cursor.fetchone()
+
+            # Comparamos la contraseña escrita con el hash guardado
+            if usuario and check_password_hash(usuario["password_hash"], password):
+                session.clear()
+                session["usuario_id"] = usuario["id"]
+                session["nombre_usuario"] = usuario["nombre_usuario"]
+                flash(f"Bienvenido, {usuario['nombre_usuario']}.", "success")
+                return redirect(url_for("posts.feed"))
+
+            # Mismo mensaje si falla el email o la contraseña (no damos pistas)
+            flash("Email o contraseña incorrectos.", "danger")
+        except mysql.connector.Error:
+            flash("Error con la base de datos. Inténtalo más tarde.", "danger")
+        finally:
+            if conexion is not None and conexion.is_connected():
+                conexion.close()
+
+    return render_template("auth/login.html")
+
+@bp.route("/logout")
+def logout():
+    # Vaciamos la sesión y volvemos al login
+    session.clear()
+    flash("Has cerrado sesión.", "info")
+    return redirect(url_for("auth.login"))
