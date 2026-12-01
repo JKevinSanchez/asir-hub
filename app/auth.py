@@ -1,0 +1,56 @@
+# Autenticación: registro, login, logout y perfil.
+import mysql.connector
+from flask import (Blueprint, render_template, request, redirect,
+                   url_for, flash, session)
+from werkzeug.security import generate_password_hash, check_password_hash
+
+from app.db import get_db
+from app.decoradores import login_required
+
+bp = Blueprint("auth", __name__)
+
+
+@bp.route("/registro", methods=["GET", "POST"])
+def registro():
+    if request.method == "POST":
+        # Recogemos los datos del formulario (strip quita espacios sobrantes)
+        nombre = request.form.get("nombre_usuario", "").strip()
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "")
+        password2 = request.form.get("password2", "")
+
+        # --- Validaciones antes de tocar la BD ---
+        if not nombre or not email or not password:
+            flash("Todos los campos son obligatorios.", "danger")
+            return render_template("auth/registro.html")
+        if password != password2:
+            flash("Las contraseñas no coinciden.", "danger")
+            return render_template("auth/registro.html")
+        if len(password) < 6:
+            flash("La contraseña debe tener al menos 6 caracteres.", "danger")
+            return render_template("auth/registro.html")
+
+        conexion = None
+        try:
+            conexion = get_db()
+            cursor = conexion.cursor()
+            # Consulta parametrizada: la contraseña se guarda SIEMPRE hasheada
+            cursor.execute(
+                "INSERT INTO usuarios (nombre_usuario, email, password_hash) "
+                "VALUES (%s, %s, %s)",
+                (nombre, email, generate_password_hash(password)),
+            )
+            conexion.commit()
+            flash("Registro correcto. Ya puedes iniciar sesión.", "success")
+            return redirect(url_for("auth.login"))
+        except mysql.connector.IntegrityError:
+            # Salta por las restricciones UNIQUE de nombre_usuario y email
+            flash("El nombre de usuario o el email ya están registrados.", "danger")
+        except mysql.connector.Error:
+            flash("Error con la base de datos. Inténtalo más tarde.", "danger")
+        finally:
+            # Cerramos la conexión pase lo que pase
+            if conexion is not None and conexion.is_connected():
+                conexion.close()
+
+    return render_template("auth/registro.html")
