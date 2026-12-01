@@ -98,3 +98,58 @@ def logout():
     session.clear()
     flash("Has cerrado sesión.", "info")
     return redirect(url_for("auth.login"))
+
+@bp.route("/perfil", methods=["GET", "POST"])
+@login_required
+def perfil():
+    usuario_id = session["usuario_id"]
+    usuario = None
+    conexion = None
+
+    try:
+        conexion = get_db()
+        cursor = conexion.cursor(dictionary=True)
+
+        if request.method == "POST":
+            actual = request.form.get("password_actual", "")
+            nueva = request.form.get("password_nueva", "")
+            nueva2 = request.form.get("password_nueva2", "")
+
+            # --- Validaciones del formulario ---
+            if not actual or not nueva or not nueva2:
+                flash("Rellena todos los campos.", "danger")
+            elif nueva != nueva2:
+                flash("Las contraseñas nuevas no coinciden.", "danger")
+            elif len(nueva) < 6:
+                flash("La nueva contraseña debe tener al menos 6 caracteres.", "danger")
+            else:
+                # Obtenemos el hash actual para verificar la contraseña antigua
+                cursor.execute(
+                    "SELECT password_hash FROM usuarios WHERE id = %s", (usuario_id,)
+                )
+                fila = cursor.fetchone()
+
+                if fila is None or not check_password_hash(fila["password_hash"], actual):
+                    flash("La contraseña actual no es correcta.", "danger")
+                else:
+                    # UPDATE con la nueva contraseña hasheada
+                    cursor.execute(
+                        "UPDATE usuarios SET password_hash = %s WHERE id = %s",
+                        (generate_password_hash(nueva), usuario_id),
+                    )
+                    conexion.commit()
+                    flash("Contraseña actualizada correctamente.", "success")
+
+        # Cargamos los datos del usuario para mostrarlos en el perfil
+        cursor.execute(
+            "SELECT nombre_usuario, email, fecha_registro FROM usuarios WHERE id = %s",
+            (usuario_id,),
+        )
+        usuario = cursor.fetchone()
+    except mysql.connector.Error:
+        flash("Error con la base de datos. Inténtalo más tarde.", "danger")
+    finally:
+        if conexion is not None and conexion.is_connected():
+            conexion.close()
+
+    return render_template("auth/perfil.html", usuario=usuario)
