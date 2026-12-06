@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Publicaciones - ASIR Hub
+{% endblock %}
+
+{% block contenido %}
+
+<div class="container py-4">
+
+    <h1>Publicaciones de ASIR Hub</h1>
+
+    <p>Consulta las dudas y apuntes de informática.</p>
+
+    <form method="GET" action="{{ url_for('posts.feed') }}">
+
+        <label for="categoria">Filtrar por categoría:</label>
+
+        <select name="categoria" id="categoria">
+
+            <option value="">Todas las categorías</option>
+
+            {% for opcion in categorias %}
+
+            <option value="{{ opcion }}"
+                {% if opcion == categoria_actual %}selected{% endif %}>
+                {{ opcion }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button type="submit">Filtrar</button>
+
+    </form>
+
+    <hr>
+
+    {% for post in publicaciones %}
+
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <h2>{{ post.titulo }}</h2>
+
+                <p>
+                    Autor: {{ post.autor }}
+                    | Categoría: {{ post.categoria }}
+                    | Fecha: {{ post.fecha_creacion }}
+                </p>
+
+                <p>
+                    {{ post.contenido[:160] }}
+                    {% if post.contenido|length > 160 %}...{% endif %}
+                </p>
+
+            </div>
+        </div>
+
+    {% else %}
+
+        <p>No hay publicaciones en esta categoría.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}
