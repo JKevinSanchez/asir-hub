@@ -1,0 +1,9 @@
+{# Muestra los mensajes flash con la categoría como clase de alerta de Bootstrap #}
+{% with mensajes = get_flashed_messages(with_categories=true) %}
+  {% for categoria, texto in mensajes %}
+    <div class="alert alert-{{ categoria }} alert-dismissible fade show" role="alert">
+      {{ texto }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+  {% endfor %}
+{% endwith %}
