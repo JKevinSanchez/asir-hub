@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Página no encontrada{% endblock %}
+
+{% block contenido %}
+<section class="text-center py-5">
+  <p class="display-6 text-secondary mb-2">404</p>
+  <h1 class="h3 mb-3">Página no encontrada</h1>
+  <p class="text-secondary">La dirección que buscas no existe o ha cambiado.</p>
+  <a class="btn btn-primary mt-3" href="{{ url_for('principal.index') }}">Volver al inicio</a>
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Error del servidor{% endblock %}
+
+{% block contenido %}
+<section class="text-center py-5">
+  <p class="display-6 text-secondary mb-2">500</p>
+  <h1 class="h3 mb-3">Algo ha salido mal</h1>
+  <p class="text-secondary">Ha ocurrido un error inesperado. Inténtalo de nuevo en unos minutos.</p>
+  <a class="btn btn-primary mt-3" href="{{ url_for('principal.index') }}">Volver al inicio</a>
+</section>
+{% endblock %}
