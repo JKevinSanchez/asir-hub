@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block titulo %}Publicaciones - ASIR Hub{% endblock %}
+
+{% block contenido %}
+
+<div class="container py-4">
+
+    <h1>Publicaciones de ASIR Hub</h1>
+
+    <p>Consulta las dudas y apuntes de informática.</p>
+
+    <a href="{{ url_for('posts.nuevo') }}" class="btn btn-primary mb-3">
+        Nueva publicación
+    </a>
+
+    <form method="GET" action="{{ url_for('posts.feed') }}">
+
+        <label for="categoria">Filtrar por categoría:</label>
+
+        <select name="categoria" id="categoria" class="form-select mb-3">
+
+            <option value="">Todas las categorías</option>
+
+            {% for opcion in categorias %}
+
+            <option value="{{ opcion }}"
+                {% if opcion == categoria_actual %}selected{% endif %}>
+                {{ opcion }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button type="submit" class="btn btn-secondary">
+            Filtrar
+        </button>
+
+    </form>
+
+    <hr>
+
+    {% for post in publicaciones %}
+
+    <div class="card mb-3">
+
+        <div class="card-body">
+
+            <h2>
+                <a href="{{ url_for('posts.detalle', id=post.id) }}">
+                    {{ post.titulo }}
+                </a>
+            </h2>
+
+            <p>
+                <strong>Autor:</strong> {{ post.autor }}
+                |
+                <strong>Categoría:</strong> {{ post.categoria }}
+                |
+                <strong>Fecha:</strong> {{ post.fecha_creacion }}
+            </p>
+
+            <p>
+                {{ post.contenido[:160] }}
+                {% if post.contenido|length > 160 %}...{% endif %}
+            </p>
+
+            <a href="{{ url_for('posts.detalle', id=post.id) }}"
+               class="btn btn-outline-primary">
+                Ver publicación
+            </a>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <p>No hay publicaciones en esta categoría.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}
