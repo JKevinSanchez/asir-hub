@@ -125,3 +125,50 @@ def nuevo():
                     conexion.close()
 
     return render_template("posts/nuevo.html", categorias=CATEGORIAS)
+
+
+
+@bp.route("/<int:post_id>")
+@login_required
+def detalle(post_id):
+
+    conexion = None
+    cursor = None
+    publicacion = None
+
+    try:
+        conexion = get_db()
+        cursor = conexion.cursor(dictionary=True)
+
+        consulta = """
+            SELECT p.id, p.titulo, p.contenido,
+                   p.categoria, p.fecha_creacion,
+                   u.nombre_usuario AS autor
+            FROM publicaciones p
+            INNER JOIN usuarios u
+                ON p.usuario_id = u.id
+            WHERE p.id = %s
+        """
+
+        cursor.execute(consulta, (post_id,))
+        publicacion = cursor.fetchone()
+
+    except mysql.connector.Error:
+        flash("Error al consultar la publicación.", "danger")
+        return redirect(url_for("posts.feed"))
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+
+        if conexion is not None and conexion.is_connected():
+            conexion.close()
+
+    if publicacion is None:
+        flash("La publicación no existe.", "warning")
+        return redirect(url_for("posts.feed"))
+
+    return render_template(
+        "posts/detalle.html",
+        post=publicacion
+    )

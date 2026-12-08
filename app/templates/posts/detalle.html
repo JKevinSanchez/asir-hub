@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block titulo %}Detalle de publicación - ASIR Hub{% endblock %}
+
+{% block contenido %}
+
+<div class="container py-4">
+
+    <h2>
+    <a href="{{ url_for('posts.detalle', post_id=post.id) }}">
+        {{ post.titulo }}
+    </a>
+    </h2>
+
+ <a href="{{ url_for('posts.nuevo') }}" class="btn btn-primary mb-3">
+    Nueva publicación
+ </a>
+
+    <p>
+        <strong>Autor:</strong> {{ post.autor }}
+    </p>
+
+    <p>
+        <strong>Categoría:</strong> {{ post.categoria }}
+    </p>
+
+    <p>
+        <strong>Fecha:</strong> {{ post.fecha_creacion }}
+    </p>
+
+    <hr>
+
+    <div class="mb-4">
+        <p style="white-space: pre-wrap;">{{ post.contenido }}</p>
+    </div>
+
+    <a href="{{ url_for('posts.feed') }}"
+       class="btn btn-secondary">
+        Volver a publicaciones
+    </a>
+
+</div>
+
+{% endblock %}
