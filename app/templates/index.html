@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+
+{% block contenido %}
+<section class="text-center py-5">
+  <h1 class="h2 mb-3">ASIR Hub</h1>
+  <p class="lead text-secondary mb-4">
+    Foro de dudas técnicas para estudiantes de ASIR: comandos, redes, bases de datos, Linux, web y apuntes.
+  </p>
+
+  {% if session.get('usuario_id') %}
+    <a class="btn btn-primary" href="{{ url_for('posts.feed') }}">Ir al feed</a>
+  {% else %}
+    <div class="d-flex justify-content-center gap-2">
+      <a class="btn btn-primary" href="{{ url_for('auth.registro') }}">Crear cuenta</a>
+      <a class="btn btn-outline-secondary" href="{{ url_for('auth.login') }}">Iniciar sesión</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

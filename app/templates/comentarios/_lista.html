@@ -1,0 +1,39 @@
+{#
+  Partial de comentarios. Lo incluye detalle.html con:
+    publicacion_id : id de la publicación
+    comentarios    : lista de dicts devuelta por obtener_comentarios()
+#}
+<section class="mt-5">
+  <h2 class="h5 mb-3">Comentarios ({{ comentarios|length }})</h2>
+
+  {% if comentarios %}
+    <ul class="list-group mb-4">
+      {% for c in comentarios %}
+        <li class="list-group-item">
+          <div class="d-flex justify-content-between small text-secondary mb-1">
+            <strong>{{ c.nombre_usuario }}</strong>
+            <span>{{ c.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</span>
+          </div>
+          <p class="comentario-contenido">{{ c.contenido }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-secondary">Todavía no hay comentarios. ¡Sé el primero!</p>
+  {% endif %}
+
+  {% if session.get('usuario_id') %}
+    <form method="post" action="{{ url_for('comentarios.nuevo') }}">
+      <input type="hidden" name="publicacion_id" value="{{ publicacion_id }}">
+      <div class="mb-2">
+        <label for="contenido" class="form-label">Tu comentario</label>
+        <textarea class="form-control" id="contenido" name="contenido" rows="3" maxlength="1000" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Publicar comentario</button>
+    </form>
+  {% else %}
+    <p class="small text-secondary">
+      <a href="{{ url_for('auth.login') }}">Inicia sesión</a> para comentar.
+    </p>
+  {% endif %}
+</section>

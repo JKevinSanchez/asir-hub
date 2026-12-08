@@ -1,0 +1,114 @@
+/* Estilo sobrio de ASIR Hub: tipografía legible, espaciado y colores neutros.
+   Se carga después de Bootstrap para poder sobrescribirlo. */
+
+:root {
+  --color-texto: #212529;
+  --color-secundario: #6c757d;
+  --color-fondo: #f8f9fa;
+  --color-superficie: #ffffff;
+  --color-borde: #dee2e6;
+  --color-acento: #495057;
+  --color-acento-hover: #343a40;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+}
+
+h1, h2, h3, h4, h5 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-texto);
+}
+
+a {
+  color: var(--color-acento);
+}
+
+a:hover {
+  color: var(--color-acento-hover);
+}
+
+.navbar {
+  background-color: var(--color-superficie);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.navbar-brand {
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.navbar .nav-link {
+  color: var(--color-secundario);
+}
+
+.navbar .nav-link:hover {
+  color: var(--color-texto);
+}
+
+main.container {
+  max-width: 880px;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--color-acento);
+  --bs-btn-border-color: var(--color-acento);
+  --bs-btn-hover-bg: var(--color-acento-hover);
+  --bs-btn-hover-border-color: var(--color-acento-hover);
+  --bs-btn-active-bg: var(--color-acento-hover);
+  --bs-btn-active-border-color: var(--color-acento-hover);
+}
+
+.card,
+.list-group-item {
+  border-color: var(--color-borde);
+}
+
+.form-control:focus {
+  border-color: var(--color-secundario);
+  box-shadow: 0 0 0 0.2rem rgba(108, 117, 125, 0.25);
+}
+
+.comentario-contenido {
+  white-space: pre-line;
+  word-break: break-word;
+  margin-bottom: 0;
+}
+
+footer {
+  color: var(--color-secundario);
+  background-color: var(--color-superficie);
+}
+
+/* Botones y selects de Bootstrap en tonos neutros, para mantener la paleta
+   de la guía de estilo (las plantillas de posts usan btn-outline-primary y form-select). */
+.btn-outline-primary {
+  --bs-btn-color: var(--color-acento);
+  --bs-btn-border-color: var(--color-acento);
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: var(--color-acento);
+  --bs-btn-hover-border-color: var(--color-acento);
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: var(--color-acento-hover);
+  --bs-btn-active-border-color: var(--color-acento-hover);
+  --bs-btn-focus-shadow-rgb: 108, 117, 125;
+}
+
+.form-select:focus {
+  border-color: var(--color-secundario);
+  box-shadow: 0 0 0 0.2rem rgba(108, 117, 125, 0.25);
+}
+
+/* Las plantillas de posts añaden su propio .container dentro de <main>.
+   Se quita el padding lateral duplicado para que el contenido quede alineado. */
+main.container > .container {
+  padding-left: 0;
+  padding-right: 0;
+}
