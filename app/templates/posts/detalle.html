@@ -6,15 +6,7 @@
 
 <div class="container py-4">
 
-    <h2>
-    <a href="{{ url_for('posts.detalle', post_id=post.id) }}">
-        {{ post.titulo }}
-    </a>
-    </h2>
-
- <a href="{{ url_for('posts.nuevo') }}" class="btn btn-primary mb-3">
-    Nueva publicación
- </a>
+    <h1>{{ post.titulo }}</h1>
 
     <p>
         <strong>Autor:</strong> {{ post.autor }}
@@ -38,6 +30,10 @@
        class="btn btn-secondary">
         Volver a publicaciones
     </a>
+
+    {% set publicacion_id = post.id %}
+
+    {% include "comentarios/_lista.html" %}
 
 </div>
 

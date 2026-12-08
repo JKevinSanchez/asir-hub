@@ -128,9 +128,9 @@ def nuevo():
 
 
 
-@bp.route("/<int:post_id>")
+@bp.route("/<int:id>")
 @login_required
-def detalle(post_id):
+def detalle(id):
 
     conexion = None
     cursor = None
@@ -150,7 +150,7 @@ def detalle(post_id):
             WHERE p.id = %s
         """
 
-        cursor.execute(consulta, (post_id,))
+        cursor.execute(consulta, (id,))
         publicacion = cursor.fetchone()
 
     except mysql.connector.Error:
@@ -168,7 +168,12 @@ def detalle(post_id):
         flash("La publicación no existe.", "warning")
         return redirect(url_for("posts.feed"))
 
+    from app.comentarios import obtener_comentarios
+
+    comentarios = obtener_comentarios(id)
+
     return render_template(
         "posts/detalle.html",
-        post=publicacion
+        post=publicacion,
+        comentarios=comentarios
     )
