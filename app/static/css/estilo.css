@@ -86,3 +86,29 @@ footer {
   color: var(--color-secundario);
   background-color: var(--color-superficie);
 }
+
+/* Botones y selects de Bootstrap en tonos neutros, para mantener la paleta
+   de la guía de estilo (las plantillas de posts usan btn-outline-primary y form-select). */
+.btn-outline-primary {
+  --bs-btn-color: var(--color-acento);
+  --bs-btn-border-color: var(--color-acento);
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: var(--color-acento);
+  --bs-btn-hover-border-color: var(--color-acento);
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: var(--color-acento-hover);
+  --bs-btn-active-border-color: var(--color-acento-hover);
+  --bs-btn-focus-shadow-rgb: 108, 117, 125;
+}
+
+.form-select:focus {
+  border-color: var(--color-secundario);
+  box-shadow: 0 0 0 0.2rem rgba(108, 117, 125, 0.25);
+}
+
+/* Las plantillas de posts añaden su propio .container dentro de <main>.
+   Se quita el padding lateral duplicado para que el contenido quede alineado. */
+main.container > .container {
+  padding-left: 0;
+  padding-right: 0;
+}
