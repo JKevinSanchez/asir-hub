@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, flash
+from flask import Blueprint, render_template, request, flash, redirect, url_for, session
 import mysql.connector
 
 from app.db import get_db
@@ -69,3 +69,59 @@ def feed():
         categorias=CATEGORIAS,
         categoria_actual=categoria
     )
+
+
+@bp.route("/nuevo", methods=["GET", "POST"])
+@login_required
+def nuevo():
+
+    if request.method == "POST":
+
+        titulo = request.form.get("titulo", "").strip()
+        contenido = request.form.get("contenido", "").strip()
+        categoria = request.form.get("categoria", "")
+
+        if not titulo or not contenido:
+            flash("El título y el contenido son obligatorios.", "danger")
+
+        elif len(titulo) > 150:
+            flash("El título no puede superar los 150 caracteres.", "danger")
+
+        elif categoria not in CATEGORIAS:
+            flash("Selecciona una categoría válida.", "danger")
+
+        else:
+            conexion = None
+
+            try:
+                conexion = get_db()
+                cursor = conexion.cursor()
+
+                consulta = """
+                    INSERT INTO publicaciones
+                    (usuario_id, titulo, contenido, categoria)
+                    VALUES (%s, %s, %s, %s)
+                """
+
+                cursor.execute(
+                    consulta,
+                    (session["usuario_id"], titulo, contenido, categoria)
+                )
+
+                conexion.commit()
+                cursor.close()
+
+                flash("Publicación creada correctamente.", "success")
+                return redirect(url_for("posts.feed"))
+
+            except mysql.connector.Error:
+                if conexion is not None:
+                    conexion.rollback()
+
+                flash("Error al guardar la publicación.", "danger")
+
+            finally:
+                if conexion is not None and conexion.is_connected():
+                    conexion.close()
+
+    return render_template("posts/nuevo.html", categorias=CATEGORIAS)
