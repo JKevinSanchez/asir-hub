@@ -6,34 +6,38 @@
 
 <div class="container py-4">
 
+  <article class="post-article">
+
     <h1>{{ post.titulo }}</h1>
 
-    <p>
-        <strong>Autor:</strong> {{ post.autor }}
-    </p>
-
-    <p>
-        <strong>Categoría:</strong> {{ post.categoria }}
-    </p>
-
-    <p>
-        <strong>Fecha:</strong> {{ post.fecha_creacion }}
-    </p>
-
-    <hr>
-
-    <div class="mb-4">
-        <p style="white-space: pre-wrap;">{{ post.contenido }}</p>
+    <div class="post-article-meta">
+      <span class="meta-item">
+        <span class="meta-label">Categoría</span>
+        <span class="cat-chip cat-{{ post.categoria|lower|replace(' ', '-') }}">{{ post.categoria }}</span>
+      </span>
+      <span class="meta-item">
+        <span class="meta-label">Autor</span>
+        <strong>{{ post.autor }}</strong>
+      </span>
+      <span class="meta-item">
+        <span class="meta-label">Fecha</span>
+        <span>{{ post.fecha_creacion }}</span>
+      </span>
     </div>
 
-    <a href="{{ url_for('posts.feed') }}"
-       class="btn btn-secondary">
-        Volver a publicaciones
+    <div class="post-body">
+      <p style="white-space: pre-wrap;">{{ post.contenido }}</p>
+    </div>
+
+    <a href="{{ url_for('posts.feed') }}" class="btn btn-secondary">
+      ← Volver a publicaciones
     </a>
 
-    {% set publicacion_id = post.id %}
+  </article>
 
-    {% include "comentarios/_lista.html" %}
+  {% set publicacion_id = post.id %}
+
+  {% include "comentarios/_lista.html" %}
 
 </div>
 

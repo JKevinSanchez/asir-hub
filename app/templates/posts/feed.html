@@ -6,80 +6,69 @@
 
 <div class="container py-4">
 
-    <h1>Publicaciones de ASIR Hub</h1>
-
-    <p>Consulta las dudas y apuntes de informática.</p>
-
-    <a href="{{ url_for('posts.nuevo') }}" class="btn btn-primary mb-3">
-        Nueva publicación
+  <header class="feed-header">
+    <div>
+      <h1 class="feed-title">Publicaciones de ASIR Hub</h1>
+      <p class="feed-sub">Consulta las dudas y apuntes de informática.</p>
+    </div>
+    <a href="{{ url_for('posts.nuevo') }}" class="btn btn-primary">
+      + Nueva publicación
     </a>
+  </header>
 
-    <form method="GET" action="{{ url_for('posts.feed') }}">
+  <form method="GET" action="{{ url_for('posts.feed') }}" class="feed-filter">
+    <label for="categoria" class="form-label">Filtrar por categoría:</label>
+    <select name="categoria" id="categoria" class="form-select">
+      <option value="">Todas las categorías</option>
+      {% for opcion in categorias %}
+      <option value="{{ opcion }}" {% if opcion == categoria_actual %}selected{% endif %}>
+        {{ opcion }}
+      </option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary">Filtrar</button>
+  </form>
 
-        <label for="categoria">Filtrar por categoría:</label>
+  {% for post in publicaciones %}
 
-        <select name="categoria" id="categoria" class="form-select mb-3">
+  <article class="card post-card">
+    <div class="card-body">
 
-            <option value="">Todas las categorías</option>
+      <div class="post-meta">
+        <span class="meta-item">
+          <span class="meta-label">Categoría</span>
+          <span class="cat-chip cat-{{ post.categoria|lower|replace(' ', '-') }}">{{ post.categoria }}</span>
+        </span>
+        <span class="meta-item">
+          <span class="meta-label">Autor</span>
+          <span>{{ post.autor }}</span>
+        </span>
+        <span class="meta-item">
+          <span class="meta-label">Fecha</span>
+          <span>{{ post.fecha_creacion }}</span>
+        </span>
+      </div>
 
-            {% for opcion in categorias %}
+      <h2 class="post-title">
+        <a href="{{ url_for('posts.detalle', id=post.id) }}">{{ post.titulo }}</a>
+      </h2>
 
-            <option value="{{ opcion }}"
-                {% if opcion == categoria_actual %}selected{% endif %}>
-                {{ opcion }}
-            </option>
+      <p class="post-excerpt">
+        {{ post.contenido[:160] }}{% if post.contenido|length > 160 %}...{% endif %}
+      </p>
 
-            {% endfor %}
-
-        </select>
-
-        <button type="submit" class="btn btn-secondary">
-            Filtrar
-        </button>
-
-    </form>
-
-    <hr>
-
-    {% for post in publicaciones %}
-
-    <div class="card mb-3">
-
-        <div class="card-body">
-
-            <h2>
-                <a href="{{ url_for('posts.detalle', id=post.id) }}">
-                    {{ post.titulo }}
-                </a>
-            </h2>
-
-            <p>
-                <strong>Autor:</strong> {{ post.autor }}
-                |
-                <strong>Categoría:</strong> {{ post.categoria }}
-                |
-                <strong>Fecha:</strong> {{ post.fecha_creacion }}
-            </p>
-
-            <p>
-                {{ post.contenido[:160] }}
-                {% if post.contenido|length > 160 %}...{% endif %}
-            </p>
-
-            <a href="{{ url_for('posts.detalle', id=post.id) }}"
-               class="btn btn-outline-primary">
-                Ver publicación
-            </a>
-
-        </div>
+      <a href="{{ url_for('posts.detalle', id=post.id) }}" class="btn btn-outline-primary">
+        Ver publicación
+      </a>
 
     </div>
+  </article>
 
-    {% else %}
+  {% else %}
 
-    <p>No hay publicaciones en esta categoría.</p>
+  <p class="empty-state">No hay publicaciones en esta categoría.</p>
 
-    {% endfor %}
+  {% endfor %}
 
 </div>
 
